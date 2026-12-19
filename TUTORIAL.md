@@ -123,7 +123,7 @@ Si deseas utilizar imágenes de internet (Imgur, Discord, Unsplash, etc.), intro
 ---
 
 ## 7. Uso de Iconos Flexibles (FontAwesome)
-El proyecto incluye la biblioteca de iconos vectoriales **FontAwesome v6**. El campo "Icono" en tus enlaces o secciones es inteligente y soporta múltiples formatos.
+El proyecto incluye la biblioteca de iconos vectoriales **FontAwesome 7**. El campo "Icono" en tus enlaces y secciones es inteligente y soporta múltiples formatos (también emojis). Cada enlace o sección puede tener su propio color de icono, y en el creador puedes usar el **Color General de los Iconos** o el botón **Cambiar todos al mismo color** para aplicar un color a todos a la vez.
 
 ### A. ¿Cómo busca e interpreta el código los iconos?
 La función interna `getIconHtml()` en `app.js` y `creator.js` analiza el texto introducido en el campo de icono:
@@ -268,7 +268,7 @@ Publica tu web en segundos desde la terminal:
     ```
 3.  Abre la terminal en la carpeta de tu proyecto (o navega hasta ella) y ejecuta el comando:
     ```bash
-    surge
+    surge publish
     ```
 4.  Te pedirá introducir un correo y contraseña para crear tu cuenta gratuita. Confirma la carpeta y escribe el subdominio gratuito terminado en `.surge.sh` que desees.
 
@@ -347,6 +347,18 @@ Permite adquirir subdominios de segundo nivel sin coste:
 1.  Regístrate en [getfreedomain.name](https://www.getfreedomain.name/), busca un nombre disponible con extensiones gratuitas y finaliza el proceso de compra por $0.
 2.  Ve a tu lista de dominios activos en tu panel, entra a "DNS Management" y añade tus registros.
 
+### H. freedns.my ([freedns.my](https://freedns.my/))
+Servicio de DNS y subdominios gratuitos. Permite hasta **10 subdominios por cuenta**:
+1.  Regístrate en [freedns.my](https://freedns.my/) y accede a tu panel de control.
+2.  Crea un subdominio nuevo (puedes crear hasta 10 con la misma cuenta).
+3.  En la gestión de DNS del subdominio, añade el registro CNAME o A que apunte a tu hosting.
+
+### I. DNSHE ([dnshe.com](https://www.dnshe.com/))
+Servicio gratuito de subdominios con DNS propio y renovación gratuita. Desde el 1 de diciembre de 2025, las cuentas nuevas tienen un modelo **3 + 2**: 3 dominios gratis de base y 2 más al invitar a amigos o completar los pasos de vinculación (como vincular TOTP/Telegram en el centro de funciones), para un total de hasta **5 dominios gratis por cuenta**. Las cuentas anteriores conservan sus dominios sin cambios. Extensiones gratuitas habituales: `*.de5.net`, `*.us.ci`, `*.cc.cd`, `*.bot.cd` y otras que aparecen en el panel. Cada dominio se registra por 1 año y se puede renovar gratis dentro de los 180 días antes de caducar.
+1.  Crea una cuenta en [my.dnshe.com/register.php](https://my.dnshe.com/register.php).
+2.  En el panel de dominios, busca un prefijo libre, elige la extensión gratuita y confirma el registro.
+3.  Configura los registros DNS (CNAME, A, etc.) en la gestión del dominio, o cambia los nameservers si prefieres usar Cloudflare.
+
 ---
 
 ## 12. Cómo Conectar tu Subdominio a tu Hosting (DNS)
@@ -388,6 +400,9 @@ Cloudflare es una pasarela DNS profesional totalmente gratuita. Ofrece ancho de 
 4.  **Configurar en tu Hosting**:
     *   *En GitHub Pages:* Ve a tu Repositorio -> Settings -> Pages. En "Custom Domain" escribe tu dominio (ej: `tu-dominio.pp.ua`) y pulsa Save. Activa la casilla "Enforce HTTPS".
     *   *En Cloudflare Pages:* Entra a tu proyecto -> pestaña Custom Domains -> Set up a Custom Domain y escribe tu dominio.
+    *   *En Surge.sh:* Añade un registro CNAME apuntando a `na-west1.surge.sh` (o un registro A a `45.55.110.124`) y publica con `surge ./tu-carpeta tu-dominio.pp.ua` (o crea un archivo `CNAME` con tu dominio y ejecuta `surge publish`).
+    *   *En Codeberg Pages:* Crea en la rama publicada un archivo `.domains` con tu dominio en la primera línea (y debajo la dirección `.codeberg.page` de tu página), y añade un CNAME de tu dominio hacia `tuusuario.codeberg.page` (o `codeberg.page` con registro TXT de autorización).
+    *   *En Sourcehut Pages:* Para un subdominio, añade un CNAME apuntando a `pages.sr.ht.` (con el punto final). Para un dominio principal, añade un registro A a `46.23.81.157` y un AAAA a `2a03:6000:1813:1337::157`. Después publica con `hut pages publish -d tu-dominio.pp.ua site.tar.gz`.
 
 ---
 

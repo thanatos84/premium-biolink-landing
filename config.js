@@ -63,6 +63,8 @@ const CONFIG = {
     buttonStyle: "glass",
     buttonAnimation: "shine",
     accentColor: "#38bdf8",
+    iconColor: "",                         // Color general de los iconos de enlaces y secciones (vacío = color de texto del tema)
+    socialIconColor: "",                   // Color general de los iconos sociales (vacío = color de texto del tema)
     fontFamily: "'Outfit', sans-serif",
 
     // Configuración del Favicon dinámico (Icono de la pestaña del navegador)

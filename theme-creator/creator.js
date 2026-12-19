@@ -43,6 +43,8 @@ let profileCardBoxShowSection = false;
 let profileCardBoxShowFooter = false;
 let profileCardBoxColor = "#111928";
 let profileCardBoxOpacity = 0.65;
+let globalIconColor = "";
+let socialGlobalIconColor = "";
 
 // Estado de sincronización inteligente de SEO
 let isSeoTitleCustom = false;
@@ -230,6 +232,28 @@ function loadConfigValues() {
       document.getElementById("input-accent-color").value = t.accentColor;
       document.getElementById("input-accent-color-hex").value = t.accentColor;
     }
+
+    globalIconColor = t.iconColor || "";
+    const iconColorPicker = document.getElementById("input-icon-color");
+    const iconColorHex = document.getElementById("input-icon-color-hex");
+    if (iconColorPicker) iconColorPicker.value = globalIconColor || "#ffffff";
+    if (iconColorHex) iconColorHex.value = globalIconColor || "#ffffff";
+
+    socialGlobalIconColor = t.socialIconColor || "";
+    const socialIconColorPicker = document.getElementById("input-social-icon-color");
+    const socialIconColorHex = document.getElementById("input-social-icon-color-hex");
+    if (socialIconColorPicker) socialIconColorPicker.value = socialGlobalIconColor || "#ffffff";
+    if (socialIconColorHex) socialIconColorHex.value = socialGlobalIconColor || "#ffffff";
+
+    // Heredar el color general en los elementos que no definan su propio color
+    socialIcons.forEach(item => {
+      if (item.iconColor === undefined) item.iconColor = socialGlobalIconColor;
+    });
+    contentList.forEach(item => {
+      if ((item.type === "section" || item.type === "link") && item.iconColor === undefined) {
+        item.iconColor = globalIconColor;
+      }
+    });
     
     // Cargar fondo personalizado
     if (t.customBackground) {
@@ -624,9 +648,11 @@ function escapeHtmlWithIcons(str) {
   return parts.join('');
 }
 
-function getIconHtml(iconName, isWhite = false) {
+function getIconHtml(iconName, isWhite = false, customColor = "") {
   if (!iconName) return '';
   const iconStr = iconName.trim();
+  const colorStyle = customColor ? `color: ${customColor};` : (isWhite ? 'color: var(--text-color);' : '');
+  const styleAttr = colorStyle ? ` style="${colorStyle}"` : '';
 
   // 1. Imagen URL o ruta local
   if (iconStr.startsWith("http://") || iconStr.startsWith("https://") || iconStr.startsWith("./") || iconStr.startsWith("/") || iconStr.startsWith("assets/")) {
@@ -638,11 +664,16 @@ function getIconHtml(iconName, isWhite = false) {
     return iconStr;
   }
 
+  // 2.5. Emoji u otro símbolo Unicode: se muestra tal cual
+  if (/^\p{Extended_Pictographic}/u.test(iconStr)) {
+    return `<span class="link-icon-emoji"${styleAttr}>${escapeHtml(iconStr)}</span>`;
+  }
+
   // 3. Clases compuestas ya especificadas por el usuario (ej: "fa-brands fa-codeberg", "fas fa-envelope", "fab fa-github")
   if (iconStr.startsWith("fa-brands ") || iconStr.startsWith("fa-solid ") || iconStr.startsWith("fa-regular ") ||
       iconStr.startsWith("fab ") || iconStr.startsWith("fas ") || iconStr.startsWith("far ") ||
       (iconStr.includes(" ") && iconStr.includes("fa-"))) {
-    return `<i class="${iconStr} link-icon-fa" style="${isWhite ? 'color: var(--text-color);' : ''}"></i>`;
+    return `<i class="${iconStr} link-icon-fa"${styleAttr}></i>`;
   }
 
   // 4. Extraer nombre limpio (si el usuario escribió "fa-codeberg" o "codeberg")
@@ -651,12 +682,12 @@ function getIconHtml(iconName, isWhite = false) {
   // 5. Alias especiales predefinidos
   const mapped = ICON_MAP[cleanName];
   if (mapped) {
-    return `<i class="${mapped} link-icon-fa" style="${isWhite ? 'color: var(--text-color);' : ''}"></i>`;
+    return `<i class="${mapped} link-icon-fa"${styleAttr}></i>`;
   }
 
   // 6. Detección automática por familia Font Awesome (marcas -> fa-brands, resto -> fa-solid)
   const familyClass = FA_BRANDS.has(cleanName) ? 'fa-brands' : 'fa-solid';
-  return `<i class="${familyClass} fa-${cleanName} link-icon-fa" style="${isWhite ? 'color: var(--text-color);' : ''}"></i>`;
+  return `<i class="${familyClass} fa-${cleanName} link-icon-fa"${styleAttr}></i>`;
 }
 
 function initFormBindings() {
@@ -827,6 +858,76 @@ function initFormBindings() {
     });
   }
 
+  // Color general de los iconos y botón para aplicar el mismo color a todos
+  const iconColorPicker = document.getElementById("input-icon-color");
+  const iconColorHex = document.getElementById("input-icon-color-hex");
+  if (iconColorPicker && iconColorHex) {
+    const applyVerticalIconColor = (colorVal) => {
+      globalIconColor = colorVal;
+      iconColorPicker.value = colorVal;
+      iconColorHex.value = colorVal;
+      contentList.forEach(item => {
+        if (item.type === "section" || item.type === "link") {
+          item.iconColor = colorVal;
+        }
+      });
+      renderContentListEditor();
+      updateLivePreview();
+    };
+    iconColorPicker.addEventListener("input", () => applyVerticalIconColor(iconColorPicker.value));
+    iconColorHex.addEventListener("input", () => {
+      const colorVal = iconColorHex.value;
+      if (/^#[0-9A-F]{6}$/i.test(colorVal)) applyVerticalIconColor(colorVal);
+    });
+  }
+
+  const resetIconColorBtn = document.getElementById("btn-reset-icon-color");
+  if (resetIconColorBtn) {
+    resetIconColorBtn.addEventListener("click", () => {
+      globalIconColor = "";
+      if (iconColorPicker) iconColorPicker.value = "#ffffff";
+      if (iconColorHex) iconColorHex.value = "#ffffff";
+      contentList.forEach(item => {
+        if (item.type === "section" || item.type === "link") {
+          item.iconColor = "";
+        }
+      });
+      renderContentListEditor();
+      updateLivePreview();
+    });
+  }
+
+  // Color general de los iconos sociales y su restablecimiento
+  const socialIconColorPicker = document.getElementById("input-social-icon-color");
+  const socialIconColorHex = document.getElementById("input-social-icon-color-hex");
+  if (socialIconColorPicker && socialIconColorHex) {
+    const applySocialIconColor = (colorVal) => {
+      socialGlobalIconColor = colorVal;
+      socialIconColorPicker.value = colorVal;
+      socialIconColorHex.value = colorVal;
+      socialIcons.forEach(item => { item.iconColor = colorVal; });
+      renderSocialListEditor();
+      updateLivePreview();
+    };
+    socialIconColorPicker.addEventListener("input", () => applySocialIconColor(socialIconColorPicker.value));
+    socialIconColorHex.addEventListener("input", () => {
+      const colorVal = socialIconColorHex.value;
+      if (/^#[0-9A-F]{6}$/i.test(colorVal)) applySocialIconColor(colorVal);
+    });
+  }
+
+  const resetSocialIconColorBtn = document.getElementById("btn-reset-social-icon-color");
+  if (resetSocialIconColorBtn) {
+    resetSocialIconColorBtn.addEventListener("click", () => {
+      socialGlobalIconColor = "";
+      if (socialIconColorPicker) socialIconColorPicker.value = "#ffffff";
+      if (socialIconColorHex) socialIconColorHex.value = "#ffffff";
+      socialIcons.forEach(item => { item.iconColor = ""; });
+      renderSocialListEditor();
+      updateLivePreview();
+    });
+  }
+
   const themeSelect = document.getElementById("select-theme");
   if (themeSelect) {
     themeSelect.addEventListener("change", () => {
@@ -910,18 +1011,18 @@ function initFormBindings() {
 }
 
 function addSocialItem() {
-  socialIcons.push({ name: "Nueva Red", url: "https://", icon: "link" });
+  socialIcons.push({ name: "Nueva Red", url: "https://", icon: "link", iconColor: socialGlobalIconColor || "" });
   renderSocialListEditor();
   updateLivePreview();
 }
 
 function addContentItem(type) {
   if (type === "section") {
-    contentList.push({ type: "section", title: "Nueva Sección", icon: "📁" });
+    contentList.push({ type: "section", title: "Nueva Sección", icon: "📁", iconColor: globalIconColor || "" });
   } else if (type === "separator") {
     contentList.push({ type: "separator", height: 24 });
   } else {
-    contentList.push({ type: "link", title: "Nuevo Enlace", url: "https://", icon: "link", highlight: false });
+    contentList.push({ type: "link", title: "Nuevo Enlace", url: "https://", icon: "link", iconColor: globalIconColor || "", highlight: false });
   }
   renderContentListEditor();
   updateLivePreview();
@@ -952,6 +1053,13 @@ function renderSocialListEditor() {
           <input type="text" value="${item.icon}" oninput="updateSocialItem(${idx}, 'icon', this.value)">
         </div>
       </div>
+      <div class="form-group" style="margin-top: 8px; margin-bottom: 0;">
+        <label>Color del Icono</label>
+        <div class="color-picker-wrapper">
+                      <input type="color" value="${item.iconColor || '#ffffff'}" oninput="updateSocialItem(${idx}, 'iconColor', this.value)">
+          <button type="button" class="btn btn-secondary btn-sm" style="margin: 0;" onclick="clearSocialIconColor(${idx})" title="Restablecer el color de este icono"><i class="fas fa-undo"></i> Restablecer</button>
+        </div>
+      </div>
       <div class="form-group">
         <label>Enlace</label>
         <input type="text" value="${item.url}" oninput="updateSocialItem(${idx}, 'url', this.value)">
@@ -969,6 +1077,14 @@ window.deleteSocialItem = function(idx) {
 
 window.updateSocialItem = function(idx, field, value) {
   socialIcons[idx][field] = value;
+  updateLivePreview();
+};
+
+window.clearSocialIconColor = function(idx) {
+  if (socialIcons[idx]) {
+    socialIcons[idx].iconColor = "";
+  }
+  renderSocialListEditor();
   updateLivePreview();
 };
 
@@ -998,7 +1114,14 @@ function renderContentListEditor() {
           </div>
           <div class="form-group col" style="flex: 1;">
             <label>Icono</label>
-            <input type="text" value="${item.icon || ''}" oninput="updateContentItem(${idx}, 'icon', this.value)">
+            <input type="text" value="${item.icon || ''}" placeholder="Ej: star, fa-solid fa-bolt o 📸" oninput="updateContentItem(${idx}, 'icon', this.value)">
+          </div>
+        </div>
+        <div class="form-group" style="margin-top: 8px; margin-bottom: 0;">
+          <label>Color del Icono</label>
+          <div class="color-picker-wrapper">
+            <input type="color" value="${item.iconColor || '#ffffff'}" oninput="updateContentItem(${idx}, 'iconColor', this.value)">
+            <button type="button" class="btn btn-secondary btn-sm" style="margin: 0;" onclick="clearContentIconColor(${idx})" title="Restablecer el color de este icono"><i class="fas fa-undo"></i> Restablecer</button>
           </div>
         </div>
         <div class="form-group checkbox-group" style="margin-top: 8px; margin-bottom: 0; display: ${isSectionBoxGlobal ? 'none' : 'flex'};">
@@ -1034,7 +1157,14 @@ function renderContentListEditor() {
           </div>
           <div class="form-group col">
             <label>Icono</label>
-            <input type="text" value="${item.icon}" oninput="updateContentItem(${idx}, 'icon', this.value)">
+            <input type="text" value="${item.icon}" placeholder="Ej: whatsapp, fas fa-link" oninput="updateContentItem(${idx}, 'icon', this.value)">
+          </div>
+        </div>
+        <div class="form-group" style="margin-top: 8px; margin-bottom: 0;">
+          <label>Color del Icono</label>
+          <div class="color-picker-wrapper">
+            <input type="color" value="${item.iconColor || '#ffffff'}" oninput="updateContentItem(${idx}, 'iconColor', this.value)">
+            <button type="button" class="btn btn-secondary btn-sm" style="margin: 0;" onclick="clearContentIconColor(${idx})" title="Restablecer el color de este icono"><i class="fas fa-undo"></i> Restablecer</button>
           </div>
         </div>
         <div class="form-group">
@@ -1061,6 +1191,14 @@ window.deleteContentItem = function(idx) {
 
 window.updateContentItem = function(idx, field, value) {
   contentList[idx][field] = value;
+  updateLivePreview();
+};
+
+window.clearContentIconColor = function(idx) {
+  if (contentList[idx]) {
+    contentList[idx].iconColor = "";
+  }
+  renderContentListEditor();
   updateLivePreview();
 };
 
@@ -1289,7 +1427,7 @@ function updateLivePreview() {
     socialIcons.forEach(item => {
       const a = document.createElement("a");
       a.className = "social-icon-item";
-      a.innerHTML = getIconHtml(item.icon, true);
+      a.innerHTML = getIconHtml(item.icon, true, item.iconColor || "");
       socialRow.appendChild(a);
     });
   }
@@ -1321,7 +1459,8 @@ function updateLivePreview() {
           secDiv.style.setProperty('--profile-box-border', 'rgba(255, 255, 255, 0.08)');
         }
 
-        secDiv.innerHTML = `<span>${item.icon ? item.icon + ' ' : ''}${item.title}</span>`;
+        const sectionIconHtml = getIconHtml(item.icon, false, item.iconColor || "");
+        secDiv.innerHTML = `<span>${sectionIconHtml ? sectionIconHtml + ' ' : ''}${item.title}</span>`;
         contentListEl.appendChild(secDiv);
       } else if (item.type === "separator") {
         const sepDiv = document.createElement("div");
@@ -1337,7 +1476,7 @@ function updateLivePreview() {
         }
 
         a.innerHTML = `
-          <div class="link-icon-container">${getIconHtml(item.icon)}</div>
+          <div class="link-icon-container">${getIconHtml(item.icon, false, item.iconColor || "")}</div>
           <div class="link-title">${item.title}</div>
           <i class="fas fa-chevron-right link-arrow"></i>
         `;
@@ -2027,7 +2166,7 @@ function exportConfigFile() {
 
   // Formatear social
   const socialString = socialIcons.map(item => {
-    return `    { name: "${item.name.replace(/"/g, '\\"')}", url: "${item.url.replace(/"/g, '\\"')}", icon: "${item.icon.replace(/"/g, '\\"')}" }`;
+    return `    { name: "${item.name.replace(/"/g, '\\"')}", url: "${item.url.replace(/"/g, '\\"')}", icon: "${item.icon.replace(/"/g, '\\"')}", iconColor: "${item.iconColor || ''}" }`;
   }).join(",\n");
 
   // Formatear contenido vertical
@@ -2037,6 +2176,7 @@ function exportConfigFile() {
       type: "section",
       title: "${item.title.replace(/"/g, '\\"')}",
       icon: "${(item.icon || '').replace(/"/g, '\\"')}",
+      iconColor: "${item.iconColor || ''}",
       showBox: ${!!item.showBox}
     }`;
     } else if (item.type === "separator") {
@@ -2050,6 +2190,7 @@ function exportConfigFile() {
       title: "${item.title.replace(/"/g, '\\"')}",
       url: "${item.url.replace(/"/g, '\\"')}",
       icon: "${item.icon.replace(/"/g, '\\"')}",
+      iconColor: "${item.iconColor || ''}",
       highlight: ${item.highlight}
     }`;
     }
@@ -2187,6 +2328,8 @@ ${bioString}
     // - "swing"          -> Balanceo pendular colgado de la parte superior.
     buttonAnimation: "${btnAnim}",
     accentColor: "${accentColor}",
+    iconColor: "${globalIconColor}", // Color general de los iconos de enlaces y secciones (vacío = color de texto del tema)
+    socialIconColor: "${socialGlobalIconColor}", // Color general de los iconos sociales (vacío = color de texto del tema)
     fontFamily: "'Outfit', sans-serif",
  
     // Configuración del Favicon dinámico (Icono de la pestaña del navegador)

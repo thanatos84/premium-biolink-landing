@@ -111,9 +111,11 @@ function escapeHtmlWithIcons(str) {
 /**
  * Genera el elemento HTML del icono de forma flexible e inteligente
  */
-function getIconHtml(iconName, isWhite = false) {
+function getIconHtml(iconName, isWhite = false, customColor = "") {
   if (!iconName) return '';
   const iconStr = iconName.trim();
+  const colorStyle = customColor ? `color: ${customColor};` : (isWhite ? 'color: var(--text-color);' : '');
+  const styleAttr = colorStyle ? ` style="${colorStyle}"` : '';
 
   // 1. Imagen URL o ruta local
   if (iconStr.startsWith("http://") || iconStr.startsWith("https://") || iconStr.startsWith("./") || iconStr.startsWith("/") || iconStr.startsWith("assets/")) {
@@ -125,11 +127,16 @@ function getIconHtml(iconName, isWhite = false) {
     return iconStr;
   }
 
+  // 2.5. Emoji u otro símbolo Unicode: se muestra tal cual
+  if (/^\p{Extended_Pictographic}/u.test(iconStr)) {
+    return `<span class="link-icon-emoji"${styleAttr}>${escapeHtml(iconStr)}</span>`;
+  }
+
   // 3. Clases compuestas ya especificadas por el usuario (ej: "fa-brands fa-codeberg", "fas fa-envelope", "fab fa-github")
   if (iconStr.startsWith("fa-brands ") || iconStr.startsWith("fa-solid ") || iconStr.startsWith("fa-regular ") ||
       iconStr.startsWith("fab ") || iconStr.startsWith("fas ") || iconStr.startsWith("far ") ||
       (iconStr.includes(" ") && iconStr.includes("fa-"))) {
-    return `<i class="${iconStr} link-icon-fa" style="${isWhite ? 'color: var(--text-color);' : ''}"></i>`;
+    return `<i class="${iconStr} link-icon-fa"${styleAttr}></i>`;
   }
 
   // 4. Extraer nombre limpio (si el usuario escribió "fa-codeberg" o "codeberg")
@@ -138,12 +145,12 @@ function getIconHtml(iconName, isWhite = false) {
   // 5. Alias especiales predefinidos
   const mapped = ICON_MAP[cleanName];
   if (mapped) {
-    return `<i class="${mapped} link-icon-fa" style="${isWhite ? 'color: var(--text-color);' : ''}"></i>`;
+    return `<i class="${mapped} link-icon-fa"${styleAttr}></i>`;
   }
 
   // 6. Detección automática por familia Font Awesome (marcas -> fa-brands, resto -> fa-solid)
   const familyClass = FA_BRANDS.has(cleanName) ? 'fa-brands' : 'fa-solid';
-  return `<i class="${familyClass} fa-${cleanName} link-icon-fa" style="${isWhite ? 'color: var(--text-color);' : ''}"></i>`;
+  return `<i class="${familyClass} fa-${cleanName} link-icon-fa"${styleAttr}></i>`;
 }
 
 /**
@@ -651,6 +658,8 @@ function renderSocialIcons() {
   container.style.display = "flex";
   container.innerHTML = "";
 
+  const socialIconColor = (CONFIG.theme && CONFIG.theme.socialIconColor) || "";
+
   CONFIG.socialIcons.forEach(item => {
     const a = document.createElement("a");
     a.href = item.url;
@@ -658,7 +667,8 @@ function renderSocialIcons() {
     a.rel = "noopener noreferrer";
     a.className = "social-icon-item";
     a.setAttribute("aria-label", item.name);
-    a.innerHTML = getIconHtml(item.icon, true);
+    const itemColor = item.iconColor === undefined ? socialIconColor : item.iconColor;
+    a.innerHTML = getIconHtml(item.icon, true, itemColor || "");
     container.appendChild(a);
   });
 }
@@ -683,6 +693,7 @@ function renderContent() {
 
   const btnStyleClass = `btn-style-${CONFIG.theme.buttonStyle || 'glass'}`;
   const btnAnimClass = `btn-anim-${CONFIG.theme.buttonAnimation || 'none'}`;
+  const globalIconColor = CONFIG.theme.iconColor || "";
 
   CONFIG.content.forEach((item, index) => {
     const animationDelay = `${0.2 + index * 0.08}s`;
@@ -693,7 +704,9 @@ function renderContent() {
       secDiv.style.animation = `pageEnter 0.6s cubic-bezier(0.16, 1, 0.3, 1) forwards`;
       secDiv.style.animationDelay = animationDelay;
       secDiv.style.opacity = 0;
-      secDiv.innerHTML = `<span>${item.icon ? item.icon + ' ' : ''}${item.title}</span>`;
+      const sectionColor = item.iconColor === undefined ? globalIconColor : item.iconColor;
+      const sectionIconHtml = getIconHtml(item.icon, false, sectionColor || "");
+      secDiv.innerHTML = `<span>${sectionIconHtml ? sectionIconHtml + ' ' : ''}${item.title}</span>`;
       
       // Aplicar caja de lectura si está activada
       const card = CONFIG.theme && CONFIG.theme.profileCard;
@@ -749,7 +762,7 @@ function renderContent() {
       }
 
       a.innerHTML = `
-        <div class="link-icon-container">${getIconHtml(item.icon)}</div>
+        <div class="link-icon-container">${getIconHtml(item.icon, false, (item.iconColor === undefined ? globalIconColor : item.iconColor) || "")}</div>
         <div class="link-title">${item.title}</div>
         <i class="fas fa-chevron-right link-arrow"></i>
       `;

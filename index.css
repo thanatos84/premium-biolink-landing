@@ -769,6 +769,16 @@ body.theme-cyberpunk .avatar-img { border-color: #07040f; }
   font-size: 1.15rem;
 }
 
+.link-icon-emoji {
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+}
+
+.content-section-title .link-icon-fa {
+  font-size: 0.95rem;
+}
+
 .link-title {
   flex: 1;
 }

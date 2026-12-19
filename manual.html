@@ -1288,8 +1288,8 @@ body.theme-volcano {
           <div class="step-number">3</div>
           <div class="step-content">
             <h4>Publicar la Web</h4>
-            <p>Navega con la consola hasta la carpeta donde tienes tu proyecto o haz clic derecho en la carpeta de tu proyecto y selecciona "Abrir en terminal". Luego escribe simplemente:
-            <pre style="margin-top: 0.5rem; background: #000;"><code>surge</code></pre>
+            <p>Navega con la consola hasta la carpeta donde tienes tu proyecto o haz clic derecho en la carpeta de tu proyecto y selecciona "Abrir en terminal". Luego escribe:
+            <pre style="margin-top: 0.5rem; background: #000;"><code>surge publish</code></pre>
             Te pedirá que escribas tu correo y una contraseña para crear tu cuenta gratuita. Luego confirma la ruta de la carpeta del proyecto y escribe el nombre de dominio gratuito terminado en <code>.surge.sh</code> que desees para tu web.</p>
           </div>
         </div>
@@ -1555,6 +1555,58 @@ body.theme-volcano {
           </div>
         </div>
       </div>
+
+      <h3>8. freedns.my (<a href="https://freedns.my/" target="_blank" style="color: var(--accent-color);">freedns.my</a>)</h3>
+      <p>Servicio de DNS y subdominios gratuitos que permite hasta <strong>10 subdominios por cuenta</strong>.</p>
+      <div class="step-list">
+        <div class="step-item">
+          <div class="step-number">1</div>
+          <div class="step-content">
+            <h4>Crear Cuenta</h4>
+            <p>Regístrate en <a href="https://freedns.my/" target="_blank" style="color: var(--accent-color);">freedns.my</a> y entra en tu panel de control.</p>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-number">2</div>
+          <div class="step-content">
+            <h4>Crear Subdominio</h4>
+            <p>Elige un nombre libre y crea tu subdominio. Puedes crear hasta 10 subdominios con la misma cuenta.</p>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-number">3</div>
+          <div class="step-content">
+            <h4>Configurar DNS</h4>
+            <p>En la gestión de DNS del subdominio, añade el registro CNAME o A que apunte a tu hosting.</p>
+          </div>
+        </div>
+      </div>
+
+      <h3>9. DNSHE (<a href="https://www.dnshe.com/" target="_blank" style="color: var(--accent-color);">dnshe.com</a>)</h3>
+      <p>Servicio gratuito de subdominios con DNS propio y renovación gratuita. Desde el 1 de diciembre de 2025, las cuentas nuevas usan el modelo <strong>3 + 2</strong>: 3 dominios gratis de base y 2 adicionales al invitar a amigos o completar los pasos de vinculación en el centro de funciones (como vincular TOTP o Telegram), hasta un máximo de <strong>5 dominios gratis por cuenta</strong>. Las cuentas anteriores conservan sus dominios sin cambios. Extensiones gratuitas habituales: <code>*.de5.net</code>, <code>*.us.ci</code>, <code>*.cc.cd</code>, <code>*.bot.cd</code> y otras que muestra el panel. Cada dominio se registra por 1 año y se puede renovar gratis dentro de los 180 días antes de caducar.</p>
+      <div class="step-list">
+        <div class="step-item">
+          <div class="step-number">1</div>
+          <div class="step-content">
+            <h4>Crear Cuenta</h4>
+            <p>Regístrate en <a href="https://my.dnshe.com/register.php" target="_blank" style="color: var(--accent-color);">my.dnshe.com/register.php</a>.</p>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-number">2</div>
+          <div class="step-content">
+            <h4>Registrar Subdominio</h4>
+            <p>En el panel de dominios, busca un prefijo libre, elige una extensión gratuita y confirma el registro.</p>
+          </div>
+        </div>
+        <div class="step-item">
+          <div class="step-number">3</div>
+          <div class="step-content">
+            <h4>Configurar DNS</h4>
+            <p>Añade los registros CNAME, A u otros en la gestión del dominio, o cambia los nameservers si quieres usar Cloudflare.</p>
+          </div>
+        </div>
+      </div>
     </section>
 
     <!-- SECCIÓN: DNS Y CONECTIVIDAD -->
@@ -1670,14 +1722,34 @@ body.theme-volcano {
         </div>
       </div>
 
-      <h3>Paso Final: Configurar tu Dominio en la Web de Hosting</h3>
-      <p>Tanto si usas el Método 1 como el Método 2, debes indicarle a tu hosting que responda cuando alguien escriba tu dominio personalizado:</p>
+      <h3>Paso Final: Configurar tu Dominio Personalizado en cada Hosting Gratuito</h3>
+      <p>Tanto si usas el Método 1 como el Método 2, debes indicarle a tu hosting que responda cuando alguien escriba tu dominio personalizado. Aquí tienes los pasos para cada uno de los hostings gratuitos de esta wiki:</p>
       
-      <h4>Si tu hosting es GitHub Pages:</h4>
+      <h4>1. GitHub Pages</h4>
       <p>Entra a tu repositorio de GitHub -> ve a <strong>Settings</strong> (en el menú superior) -> sección <strong>Pages</strong> (en el menú izquierdo). En la casilla de <strong>"Custom domain"</strong> escribe tu dominio (ej: <code>tu-dominio.pp.ua</code>) y pulsa en <strong>Save</strong>. Asegúrate de activar la casilla <strong>"Enforce HTTPS"</strong> para forzar la navegación segura.</p>
 
-      <h4>Si tu hosting es Cloudflare Pages:</h4>
+      <h4>2. Cloudflare Pages</h4>
       <p>Entra en el panel de Cloudflare de tu proyecto Pages -> ve a la pestaña <strong>"Custom domains"</strong> -> haz clic en <strong>"Set up a custom domain"</strong>. Escribe tu subdominio (ej: <code>tu-dominio.pp.ua</code>) y pulsa continuar. Cloudflare configurará y conectará todo automáticamente.</p>
+
+      <h4>3. Surge.sh</h4>
+      <ol style="margin-left: 2rem; color: var(--text-muted); line-height: 1.6;">
+        <li>En el panel DNS de tu dominio, añade un registro <code>CNAME</code> apuntando a <code>na-west1.surge.sh</code> (o un registro <code>A</code> apuntando a <code>45.55.110.124</code> si tu proveedor no permite CNAME en el dominio principal).</li>
+        <li>Publica indicando tu dominio: <code>surge ./tu-carpeta tu-dominio.pp.ua</code>. También puedes crear un archivo llamado <code>CNAME</code> en la carpeta del proyecto con tu dominio dentro y ejecutar <code>surge publish</code>.</li>
+      </ol>
+
+      <h4>4. Codeberg Pages</h4>
+      <ol style="margin-left: 2rem; color: var(--text-muted); line-height: 1.6;">
+        <li>En la rama publicada de tu repositorio, crea un archivo llamado <code>.domains</code> con tu dominio en la primera línea (ej: <code>tu-dominio.pp.ua</code>) y debajo la dirección de tu página en Codeberg (ej: <code>tuusuario.codeberg.page</code>).</li>
+        <li>Añade un registro <code>CNAME</code> de tu dominio apuntando a <code>tuusuario.codeberg.page</code> (si usas el dominio principal sin subdominio, usa <code>ALIAS</code> a <code>codeberg.page</code> o los registros <code>A</code>/<code>AAAA</code> que indica la documentación de Codeberg, junto con el registro <code>TXT</code> de autorización).</li>
+        <li>Guarda los cambios y espera unos minutos: el certificado HTTPS se genera automáticamente.</li>
+      </ol>
+
+      <h4>5. Sourcehut Pages</h4>
+      <ol style="margin-left: 2rem; color: var(--text-muted); line-height: 1.6;">
+        <li>Si tu dominio es un subdominio (ej: <code>tu-dominio.pp.ua</code>), añade un registro <code>CNAME</code> apuntando a <code>pages.sr.ht.</code> (el punto final es importante).</li>
+        <li>Si es un dominio principal, añade un registro <code>A</code> a <code>46.23.81.157</code> y un registro <code>AAAA</code> a <code>2a03:6000:1813:1337::157</code>.</li>
+        <li>Vuelve a publicar tu web indicando el dominio personalizado: <code>hut pages publish -d tu-dominio.pp.ua site.tar.gz</code>.</li>
+      </ol>
     </section>
 
     <!-- SECCIÓN: SEO Y META TAGS -->

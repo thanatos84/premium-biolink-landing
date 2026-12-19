@@ -360,6 +360,19 @@
           <summary><i class="fas fa-share-alt"></i> Redes Sociales (Iconos de Cabecera)</summary>
           <div class="section-content">
             <p class="section-desc">Ordena e introduce tus enlaces de redes sociales rápidas.</p>
+
+            <div class="form-group">
+              <label for="input-social-icon-color">Color General de los Iconos Sociales</label>
+              <div class="color-picker-wrapper">
+                <input type="color" id="input-social-icon-color" value="#ffffff">
+                <input type="text" id="input-social-icon-color-hex" value="#ffffff" placeholder="#ffffff">
+              </div>
+              <span class="help-text">Al elegir un color se aplica a todos los iconos sociales. Cada icono social puede tener su propio color individual.</span>
+              <button id="btn-reset-social-icon-color" class="btn btn-secondary btn-sm" style="margin-top: 10px;">
+                <i class="fas fa-undo"></i> Restablecer
+              </button>
+            </div>
+
             <div id="social-list-container" class="items-list-container">
               <!-- Cargado dinámicamente -->
             </div>
@@ -373,7 +386,20 @@
         <details class="editor-section">
           <summary><i class="fas fa-link"></i> Contenido Vertical (Enlaces y Secciones)</summary>
           <div class="section-content">
-            <p class="section-desc">Crea títulos de sección o botones de enlaces. Puedes usar iconos vectoriales de FontAwesome (ej: <code>whatsapp</code>, <code>fas fa-terminal</code>) o enlaces de Flaticon.</p>
+            <p class="section-desc">Crea títulos de sección o botones de enlaces. Puedes usar iconos vectoriales de FontAwesome (ej: <code>whatsapp</code>, <code>fas fa-terminal</code>), emojis o enlaces de imágenes, tanto en enlaces como en secciones.</p>
+
+            <div class="form-group">
+              <label for="input-icon-color">Color General de los Iconos (Enlaces y Secciones)</label>
+              <div class="color-picker-wrapper">
+                <input type="color" id="input-icon-color" value="#ffffff">
+                <input type="text" id="input-icon-color-hex" value="#ffffff" placeholder="#ffffff">
+              </div>
+              <span class="help-text">Al elegir un color se aplica a todos los iconos de enlaces y secciones. Cada icono puede tener su propio color individual.</span>
+              <button id="btn-reset-icon-color" class="btn btn-secondary btn-sm" style="margin-top: 10px;">
+                <i class="fas fa-undo"></i> Restablecer
+              </button>
+            </div>
+
             <div id="content-list-container" class="items-list-container">
               <!-- Cargado dinámicamente -->
             </div>
