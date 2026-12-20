@@ -400,7 +400,7 @@ Cloudflare es una pasarela DNS profesional totalmente gratuita. Ofrece ancho de 
 4.  **Configurar en tu Hosting**:
     *   *En GitHub Pages:* Ve a tu Repositorio -> Settings -> Pages. En "Custom Domain" escribe tu dominio (ej: `tu-dominio.pp.ua`) y pulsa Save. Activa la casilla "Enforce HTTPS".
     *   *En Cloudflare Pages:* Entra a tu proyecto -> pestaña Custom Domains -> Set up a Custom Domain y escribe tu dominio.
-    *   *En Surge.sh:* Añade un registro CNAME apuntando a `na-west1.surge.sh` (o un registro A a `45.55.110.124`) y publica con `surge ./tu-carpeta tu-dominio.pp.ua` (o crea un archivo `CNAME` con tu dominio y ejecuta `surge publish`).
+    *   *En Surge.sh:* Añade un registro CNAME apuntando a `geo.surge.world` (o un registro A a `138.197.235.123`), o usa sus nameservers `ns1.surge.world`, `ns2.surge.world`, `ns3.surge.world` y `ns4.surge.world`, y publica con `surge ./tu-carpeta tu-dominio.pp.ua` (o crea un archivo `CNAME` con tu dominio y ejecuta `surge publish`).
     *   *En Codeberg Pages:* Crea en la rama publicada un archivo `.domains` con tu dominio en la primera línea (y debajo la dirección `.codeberg.page` de tu página), y añade un CNAME de tu dominio hacia `tuusuario.codeberg.page` (o `codeberg.page` con registro TXT de autorización).
     *   *En Sourcehut Pages:* Para un subdominio, añade un CNAME apuntando a `pages.sr.ht.` (con el punto final). Para un dominio principal, añade un registro A a `46.23.81.157` y un AAAA a `2a03:6000:1813:1337::157`. Después publica con `hut pages publish -d tu-dominio.pp.ua site.tar.gz`.
 
